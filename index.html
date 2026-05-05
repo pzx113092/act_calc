@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+    * {box-sizing: border-box; margin: 0; padding: 0}
+    .container {max-width: 1200px; margin: 0 auto; padding: 1rem;}
+    .row {display: grid; gap: 1rem; grid-template-columns: 1fr;}
+    body {font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; line-height: 1.5; color: #111; background: #fff;}
+    h1,h2,h3 {line-height: 1.15; margin-bottom: .5rem; margin-top: .5rem ;}
+    p {margin-bottom: .75rem;}
+    .center {text-align:center}
+    .stack {display:flex;flex-direction:column;gap:.5rem}
+    .btn {display:inline-block;padding:.5rem .75rem;border-radius:6px;border:1px solid #ddd;background:#f7f7f7}
+    .card {padding:1rem;border:1px solid #eee;border-radius:8px;background:#fafafa; }
+    header {padding:1rem 0}F
+    form {display:flex;flex-direction:column;gap:0.75rem}
+    label {font-size:.95rem;color:#222}
+    .field {display:flex;flex-direction:column;gap:.35rem}
+    input[type="text"],
+    input[type="time"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      padding:.6rem .75rem;
+      border:1px solid #ddd;
+      border-radius:8px;
+      background:#fff;
+      font:inherit;
+      color:inherit;
+    }
+    textarea {min-height:100px; resize:vertical}
+    .form-row {display:grid; grid-template-columns: 1fr; gap:0.75rem}
+    @media (min-width:640px) { .form-row {grid-template-columns: repeat(2,1fr)} }
+    .help {font-size:.85rem;color:#666}
+    .actions {display:flex;gap:.5rem;flex-wrap:wrap}
+    .small {font-size:.85rem;padding:.4rem .6rem}
+  </style>
+    </head>
+
+  <body>
+    <div class="container">
+    <main>
+    <section class="row" aria-label="Cards">
+    <article class="card">
+     <h3>Isotope: </h3>
+      <select name="isotopes" id="isotopes">
+        <option value="6.0066" selected>Tc99m</option>
+        <option value="192.48">I131</option>
+        <option value="100.08">I123</option>
+        <option value="274.44">Ra223</option>
+        <option value="160.8">Lu177</option>
+        <option value="1.8289">F18</option>
+        <option value="1.1306">Ga68</option>
+      </select>
+      <h3>Calibrated activity / date / time: </h3>
+      <input type="number" id="cal_activity" />
+      <input type="date" id="cal_date" />
+      <a class="btn" onclick="get_today('cal_date')">Today</a>
+      <input type="time" id="cal_time" />
+      <a class="btn" onclick="get_now('cal_time')">Now</a>
+      <h3>Calculate activity for date / time: </h3>
+      <input type="date" id="final_date" />
+      <a class="btn" onclick="get_today('final_date')">Today</a>
+      <input type="time" id="final_time" />
+      <a class="btn" onclick="get_now('final_time')">Now</a>
+      <h3>Result:</h3>
+      <a class="btn" onclick="run()">Calculate</a>
+      <p></p>
+      <label id="calc_activity"></label>
+    </article>
+    </section>
+    </main>
+    </div>
+  </body>
+  <script>
+      function combine(date, time) {
+        const dateInput = document.getElementById(date);
+        const timeInput = document.getElementById(time);
+
+        const dateStr = dateInput.value; // "YYYY-MM-DD"
+        const timeStr = timeInput.value; // "HH:MM" or "HH:MM:SS"
+
+        if (!dateStr || !timeStr) throw new Error("missing date or time");
+
+        const [year, month, day] = dateStr.split("-").map(Number);
+        const parts = timeStr.split(":").map(Number);
+        const [hours, minutes, seconds = 0] = parts;
+
+        return new Date(year, month - 1, day, hours, minutes, seconds);
+      }
+
+      function run() {
+        function activity(cal_activity, hours_passed, hr_half_life) {
+          return (
+            Math.pow(0.5, Number(hours_passed) / Number(hr_half_life)) *
+            Number(cal_activity)
+          );
+        }
+
+        const x = document.getElementById("cal_activity");
+        const y = document.getElementById("isotopes");
+        const z = document.getElementById("calc_activity");
+
+        const diff =
+          (combine("final_date", "final_time") -
+            combine("cal_date", "cal_time")) /
+          3600000;
+        const act = activity(x.value, diff, y.value);
+        z.textContent = act;
+      }
+
+      function get_today(element) {
+        const x = document.getElementById(element);
+        const today = new Date().toISOString().slice(0, 10);
+        x.value = today;
+      }
+
+      function get_now(element) {
+        const x = document.getElementById(element);
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        x.value = `${hh}:${mm}`;
+      }
+    </script>
+</html>
